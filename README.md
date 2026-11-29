@@ -19,7 +19,9 @@
 | 문서 읽기 | JSZip과 DOMParser로 OOXML을 열어 문단, 표, 인용, 캡션, Word 수식을 구조화합니다. |
 | 검사 실행 | Web Worker에서 기본 검사를 먼저 내고 심화 검사를 이어갑니다. |
 | 근거 표시 | 진단의 문단과 텍스트 범위를 유지해 React 검토화면에서 원문으로 이동합니다. 문서 이력은 IndexedDB에 저장합니다. |
-| 그림·표 연결 | 종류와 인쇄 번호로 연결하고, 선택형 모델이 내용상 더 잘 맞는 캡션을 별도 재검토 후보로 제안합니다. |
+| 그림·표 연결 | 종류와 인쇄 번호로 연결합니다. LAYA 기반 KILLER MR'OWL의 내용 점수와 문서 내 참조 순서를 결합해 번호 재확인이 필요한 후보를 표시합니다. |
+
+KILLER MR'OWL은 LAYA 다국어 모델을 그림·표 캡션 비교에 맞춰 미세조정한 모델입니다. 브라우저에서 ONNX Runtime으로 실행하며, WebGPU를 쓸 수 없는 환경에는 증류한 경량 모델을 제공합니다. [기반 모델 출처](https://huggingface.co/convaiinnovations/laya-multilingual)
 
 원고 파일과 본문 검사는 브라우저에서 수행합니다. 참고문헌 조회는 DOI·제목 등 서지 항목을 사용합니다. [서비스 개인정보처리방침](https://papker.com/privacy)
 
