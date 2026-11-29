@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="김경민의 PAPKER 케이스 스터디. 한국어 학술 DOCX를 브라우저에서 분석해 인용, 그림·표, 단위, 문체 진단을 원문에 연결합니다.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="PAPKER · 김경민">
+  <meta property="og:description" content="DOCX 원고를 분석하고 진단을 원문 위치에 연결하는 브라우저 기반 원고 검토 도구.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://halfsamoan.github.io/papker-portfolio/assets/review.png">
+  <title>PAPKER · 김경민</title>
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문 바로가기</a>
+  <header class="topbar frame">
+    <a class="identity" href="https://halfsamoan.github.io/">김경민 <span>프로젝트 포트폴리오</span></a>
+    <nav aria-label="페이지 목차">
+      <a href="#demo">검토 예시</a>
+      <a href="#implementation">구현</a>
+      <a href="#validation">검증</a>
+    </nav>
+  </header>
+  <main class="frame" id="main">
+    <section class="hero" aria-labelledby="project-title">
+      <div class="hero-heading">
+        <p class="project-type">한국어 학술 원고 검토 도구</p>
+        <h1 id="project-title">PAPKER<span>.</span></h1>
+        <p class="role-line">김경민 · 기획, 구현 및 검증</p>
+      </div>
+      <div class="intro">
+        <p class="lead">진단에서 원문까지<br>한 번에 찾을 수 있게.</p>
+        <p>한국어 학술 DOCX를 브라우저에서 읽고, 인용·참고문헌, 그림·표, SI 단위, 문체 진단을 원고의 해당 위치에 연결했습니다.</p>
+        <div class="actions">
+          <a class="action" href="#demo">검토 예시 보기 <span aria-hidden="true">↓</span></a>
+          <a class="subtle-link" href="https://papker.com/">실제 서비스 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="showcase" id="demo" aria-labelledby="demo-title">
+      <div class="section-heading">
+        <h2 id="demo-title">검토 결과에서 원문으로</h2>
+        <p>합성 DOCX 검증</p>
+      </div>
+      <p class="demo-intro">기본 검사에서 나온 5개 진단 중 3개입니다. 항목을 선택하면 원고에서 해당 위치가 강조됩니다.</p>
+      <div class="review-grid">
+        <div class="doc">
+          <div class="panel-label"><span>합성 원고 발췌</span><span>모형 센서 실험</span></div>
+          <div class="paper">
+            <p class="paper-meta">모형 센서의 응답 시간 측정</p>
+            <p>모형 센서 설치 방법은 <mark id="figure" class="excerpt">Fig. 3</mark>에 나타내었다. 이전 계측 사례를 참고하였다<mark id="citation" class="excerpt is-active">[4]</mark>.</p>
+            <p>센서를 시험대에서 <mark id="unit" class="excerpt">20mm</mark> 떨어진 곳에 설치하였다.</p>
+            <p class="paper-caption">Fig. 1. Test bench layout</p>
+            <p class="paper-reference">참고문헌 목록에는 [1]만 수록</p>
+          </div>
+        </div>
+        <div class="findings">
+          <div class="panel-label"><span>검토 항목</span><span>세 가지 보기</span></div>
+          <div class="findings-list" role="group" aria-label="문서 위치 강조">
+            <button class="finding" type="button" data-target="citation" aria-controls="citation" aria-pressed="true">
+              <span class="finding-name">오류 · 인용</span>
+              <span class="finding-text">참고문헌 누락 (인용 [4])</span>
+            </button>
+            <button class="finding" type="button" data-target="unit" aria-controls="unit" aria-pressed="false">
+              <span class="finding-name">주의 · SI 단위</span>
+              <span class="finding-text">SI 단위 띄어쓰기 누락 (20mm)</span>
+            </button>
+            <button class="finding" type="button" data-target="figure" aria-controls="figure" aria-pressed="false">
+              <span class="finding-name">오류 · 그림</span>
+              <span class="finding-text">본문 호출 그림의 캡션 누락 (Fig. 3)</span>
+            </button>
+          </div>
+        </div>
+        <p class="sr-only" id="review-status" role="status"></p>
+      </div>
+      <div class="asset-links">
+        <a href="assets/synthetic-manuscript.docx" download>검증용 DOCX 내려받기</a>
+        <a href="#review-capture">실제 검토 화면 보기</a>
+      </div>
+    </section>
+
+    <section class="detail" id="implementation" aria-labelledby="implementation-title">
+      <div class="section-heading"><h2 id="implementation-title">어떻게 구현했나</h2></div>
+      <ol class="steps">
+        <li><strong>OOXML 파싱</strong><p>DOCX를 브라우저에서 열어 문단, 표, 캡션, 인용, Word 수식을 읽고 검사에 쓸 위치 정보를 보존합니다.</p></li>
+        <li><strong>규칙 검사</strong><p>Web Worker에서 기본 진단을 먼저 내고 심화 검사를 이어갑니다. 인용과 참고문헌, 본문 참조와 캡션은 문서 전체에서 대조합니다.</p></li>
+        <li><strong>원문으로 이동</strong><p>React 검토 화면에서 결과를 선택하면 해당 문장으로 이동합니다. 문서 이력은 브라우저의 IndexedDB에 저장합니다.</p></li>
+      </ol>
+      <p class="tech-stack">TypeScript · React · JSZip · Web Worker · IndexedDB · Cloudflare Pages Functions</p>
+    </section>
+
+    <section class="detail" id="decisions" aria-labelledby="decisions-title">
+      <div class="section-heading"><h2 id="decisions-title">설계 결정</h2></div>
+      <div class="decision-grid">
+        <div class="prose">
+          <h3>번호 연결과 의미 비교</h3>
+          <p>기본 검사는 본문이 부른 그림·표의 종류와 인쇄 번호로 캡션을 연결합니다. 선택형 모델은 다른 캡션이 본문과 더 잘 맞는지 비교해 재검토 후보를 표시합니다. 번호 연결은 그대로 유지합니다.</p>
+        </div>
+        <div class="prose">
+          <h3>문서 처리와 외부 조회</h3>
+          <p>원고 파일과 본문 검사는 사용자의 브라우저에서 처리합니다. 외부 서지 조회에는 DOI·제목 같은 참고문헌 정보가 사용됩니다. <a href="https://papker.com/privacy">서비스 개인정보처리방침</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="detail" id="validation" aria-labelledby="validation-title">
+      <div class="section-heading"><h2 id="validation-title">무엇을 검증했나</h2></div>
+      <div class="decision-grid">
+        <div class="prose">
+          <h3>합성 원고에서 진단과 위치 확인</h3>
+          <p>캡션이 없는 Fig. 3, 참고문헌에 없는 [4], 붙여 쓴 20mm를 검출했습니다. 실제 검토 화면에서 진단을 선택해 원문 위치로 이동하는 흐름을 확인했습니다.</p>
+        </div>
+        <div class="prose">
+          <h3>회귀 테스트</h3>
+          <p>파서·규칙 통합 검사와 API 테스트를 격리된 소스 사본에서 실행했습니다. 통합 110개, 문체 266개, API 78개 테스트를 모두 통과했습니다.</p>
+        </div>
+      </div>
+      <figure class="review-capture" id="review-capture">
+        <img src="assets/review.png" alt="PAPKER의 실제 검토 화면. 왼쪽 원고의 20mm와 오른쪽 진단에서 SI 단위 띄어쓰기를 확인할 수 있습니다." width="1440" height="960" loading="lazy">
+        <figcaption>격리 실행한 PAPKER에서 합성 DOCX를 열고 SI 단위 진단을 선택한 화면 · <a href="assets/review.png">원본 크기로 보기</a></figcaption>
+      </figure>
+      <p class="validation-note">검사 결과는 편집자가 확인할 후보입니다. 모델 지원 여부와 연구 내용의 타당성은 이 검증 범위에 포함되지 않습니다.</p>
+    </section>
+  </main>
+  <footer class="footer frame">
+    <p>PAPKER · 김경민</p>
+    <div class="footer-links"><a href="https://github.com/halfsamoan/papker-portfolio">GitHub <span aria-hidden="true">↗</span></a><a href="https://halfsamoan.github.io/">KAUVOY 포트폴리오 <span aria-hidden="true">↗</span></a></div>
+  </footer>
+</body>
+</html>
